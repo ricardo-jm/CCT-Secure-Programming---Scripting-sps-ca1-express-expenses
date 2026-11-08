@@ -66,8 +66,17 @@ app.post('/login', (req, res) => {
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
 
 app.get('/claim/:id', (req, res) => {
+  const u = currentUser(req);
+  if (!u) {
+    return res.redirect('/login')
+  }
   const row = db.prepare('SELECT * FROM claims WHERE id = ?').get(req.params.id);
   if (!row) return res.status(404).send('Not found');
+  //Check claim owner
+  d: row
+  if (row.user_id !== u.uid) {
+    return res.status(403).send('Not Authorized. row.user_id= ' + row.user_id + ' uid= ' + u.uid);
+  }
   res.render('claim', { c: row });
 });
 

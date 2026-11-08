@@ -52,7 +52,7 @@ app.post('/login', (req, res) => {
   const { username, password } = req.body;
   const row = db.prepare(
     `SELECT id, name, role FROM users
-     WHERE username = '${username}' AND password = '${md5(password || '')}'`).get();
+     WHERE username = ? AND password = ?`).get(username, md5(password || ''));
   if (!row) {
     const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
     return res.redirect('/login?e=' + encodeURIComponent(

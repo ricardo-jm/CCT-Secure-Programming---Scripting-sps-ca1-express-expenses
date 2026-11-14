@@ -66,6 +66,7 @@ app.post('/login', (req, res) => {
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
 
 app.get('/claim/:id', (req, res) => {
+  //Confirm user is logged in before showing claim, otherwise it will redirect to login page
   const u = currentUser(req);
   if (!u) {
     return res.redirect('/login')

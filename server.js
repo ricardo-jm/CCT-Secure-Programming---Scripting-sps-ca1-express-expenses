@@ -18,7 +18,7 @@ const Database = require('better-sqlite3');
 
 <<<<<<< Updated upstream
 =======
-const lodash = require('lodash');
+const lodash = require('lodash@4.17.15');
 
 >>>>>>> Stashed changes
 const app = express();

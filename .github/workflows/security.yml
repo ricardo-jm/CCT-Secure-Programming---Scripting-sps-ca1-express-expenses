@@ -1,4 +1,3 @@
-
 name: Security
 
 on:
@@ -21,13 +20,13 @@ jobs:
     steps:
       # 1. Checkout repository
       - name: Checkout repository
-        uses: actions/checkout@06de4019bcba5cdd093e16f40a009f46472e26e9
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
 
       # 2. Setup Node.js
       - name: Setup Node.js
-        uses: actions/checkout@06de4019bcba5cdd093e16f40a009f46472e26e9
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -38,7 +37,7 @@ jobs:
 
       # 4. Secrets detection - Gitleaks
       - name: Secrets detection (Gitleaks)
-        uses: actions/checkout@06de4019bcba5cdd093e16f40a009f46472e26e9
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -56,4 +55,3 @@ jobs:
             --config p/javascript \
             --severity ERROR \
             --error
-

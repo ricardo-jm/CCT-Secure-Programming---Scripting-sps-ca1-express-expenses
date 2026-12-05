@@ -16,6 +16,11 @@ const { exec } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
 
+<<<<<<< Updated upstream
+=======
+const lodash = require('lodash');
+
+>>>>>>> Stashed changes
 const app = express();
 const db = new Database(path.join(__dirname, 'expenses.db'));
 const JWT_SECRET = 'meridian-dev-key';

@@ -53,7 +53,7 @@ app.get('/', (req, res) => {
 
 app.get('/login', (req, res) => res.render('login', { error: req.query.e || null }));
 
-app.post('/login', (req, res) => {
+/*app.post('/login', (req, res) => {
   const { username, password } = req.body;
   const row = db.prepare(
     `SELECT id, name, role FROM users
@@ -66,6 +66,16 @@ app.post('/login', (req, res) => {
   const token = jwt.sign({ uid: row.id, name: row.name, role: row.role }, JWT_SECRET);
   res.cookie('token', token);
   res.redirect('/');
+});
+*/
+
+//SQL injection vulnerability
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  const sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
+  db.get(sql, (err, user) => {
+    // ...
+  });
 });
 
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });

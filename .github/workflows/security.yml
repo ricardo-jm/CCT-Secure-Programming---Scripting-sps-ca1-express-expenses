@@ -43,7 +43,7 @@ jobs:
 
       # 5. SCA - dependency vulnerability scanning
       - name: SCA (npm audit)
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
       # 6. SAST - Semgrep
       - name: Install Semgrep
@@ -52,6 +52,8 @@ jobs:
       - name: SAST (Semgrep)
         run: |
           semgrep scan \
-            --config p/javascript \
-            --severity ERROR \
+            --config p/owasp-top-ten \
+            --config p/sql-injection \
+            --config p/nodejs \
+            --config p/expressjs \
             --error

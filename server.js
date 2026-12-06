@@ -23,7 +23,7 @@ const lodash = require('lodash@4.17.15');
 >>>>>>> Stashed changes
 const app = express();
 const db = new Database(path.join(__dirname, 'expenses.db'));
-const JWT_SECRET = 'meridian-dev-key';
+const JWT_SECRET = process.env.JWT_SECRET || 'meridian-dev-key';
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -53,7 +53,7 @@ app.get('/', (req, res) => {
 
 app.get('/login', (req, res) => res.render('login', { error: req.query.e || null }));
 
-/*app.post('/login', (req, res) => {
+app.post('/login', (req, res) => {
   const { username, password } = req.body;
   const row = db.prepare(
     `SELECT id, name, role FROM users
@@ -67,9 +67,9 @@ app.get('/login', (req, res) => res.render('login', { error: req.query.e || null
   res.cookie('token', token);
   res.redirect('/');
 });
-*/
 
-//SQL injection vulnerability
+
+/*SQL injection vulnerability
 app.post('/login', (req, res) => {
   const { username, password } = req.body;
   const sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
@@ -77,6 +77,7 @@ app.post('/login', (req, res) => {
     // ...
   });
 });
+*/
 
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
 
@@ -104,8 +105,38 @@ app.post('/claim/new', (req, res) => {
   res.redirect('/');
 });
 
+// Endpoint to serve receipt files from the 'receipts' directory.
+// WARNING: This implementation does not validate or sanitize the 'f' query parameter,
+// which may allow path traversal attacks or unauthorized file access.
+// Intended for demonstration purposes only; do not use in production.
+// INTENTIONALLY UNSAFE: This endpoint is vulnerable to path traversal attacks.
+// Do not use in production. For demonstration purposes only.
 app.get('/receipt', (req, res) => {
-  res.sendFile(path.join(__dirname, 'receipts', req.query.f || ''));
+  const receiptsDir = path.join(__dirname, 'receipts');
+  const file = req.query.f || '';
+  const resolvedPath = path.resolve(receiptsDir, file);
+
+  // Ensure the resolved path is within the receipts directory
+  if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+  res.sendFile(resolvedPath);
+});
+  if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+  res.sendFile(resolvedPath);
+});
+  const resolvedPath = path.resolve(receiptsDir, file);
+
+  // Ensure the resolved path is within the receipts directory
+  if (!resolvedPath.startsWith(receiptsDir + path.sep)) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+  res.sendFile(resolvedPath);
 });
 
 app.get('/export', (req, res) => {
@@ -117,8 +148,12 @@ app.get('/export', (req, res) => {
 
 app.post('/profile', (req, res) => {
   const u = currentUser(req);
-  const fields = Object.keys(req.body).map((k) => `${k} = '${req.body[k]}'`).join(', ');
-  db.exec(`UPDATE users SET ${fields} WHERE id = ${u.uid}`);
+  const keys = Object.keys(req.body);
+  const fields = keys.map((k) => `${k} = ?`).join(', ');
+  const values = keys.map((k) => req.body[k]);
+  if (fields.length > 0) {
+    db.prepare(`UPDATE users SET ${fields} WHERE id = ?`).run(...values, u.uid);
+  }
   res.redirect('/');
 });
 

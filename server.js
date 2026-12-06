@@ -114,14 +114,14 @@ app.post('/claim/new', (req, res) => {
 app.get('/receipt', (req, res) => {
   const receiptsDir = path.join(__dirname, 'receipts');
   const file = req.query.f || '';
-  const resolvedPath = path.resolve(receiptsDir, file);
+  //const resolvedPath = path.resolve(receiptsDir, file);
 
   // Ensure the resolved path is within the receipts directory
   if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
     return res.status(400).send('Invalid file path.');
   }
 
-  res.sendFile(resolvedPath);
+ // res.sendFile(resolvedPath);
 });
   if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
     return res.status(400).send('Invalid file path.');
@@ -152,7 +152,7 @@ app.post('/profile', (req, res) => {
   const fields = keys.map((k) => `${k} = ?`).join(', ');
   const values = keys.map((k) => req.body[k]);
   if (fields.length > 0) {
-    db.prepare(`UPDATE users SET ${fields} WHERE id = ?`).run(...values, u.uid);
+ //   db.prepare(`UPDATE users SET ${fields} WHERE id = ?`).run(...values, u.uid);
   }
   res.redirect('/');
 });

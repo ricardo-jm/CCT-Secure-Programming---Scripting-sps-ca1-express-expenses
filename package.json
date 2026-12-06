@@ -13,7 +13,8 @@
     "cookie-parser": "^1.4.6",
     "ejs": "^3.1.10",
     "express": "^4.22.3",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.15"
   },
   "allowScripts": {
     "better-sqlite3@11.10.0": true

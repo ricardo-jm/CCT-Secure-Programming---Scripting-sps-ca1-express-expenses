@@ -16,9 +16,14 @@ const { exec } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
 
+<<<<<<< Updated upstream
+=======
+const lodash = require('lodash@4.17.15');
+
+>>>>>>> Stashed changes
 const app = express();
 const db = new Database(path.join(__dirname, 'expenses.db'));
-const JWT_SECRET = 'meridian-dev-key';
+const JWT_SECRET = process.env.JWT_SECRET || 'meridian-dev-key';
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -63,6 +68,17 @@ app.post('/login', (req, res) => {
   res.redirect('/');
 });
 
+
+/*SQL injection vulnerability
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  const sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
+  db.get(sql, (err, user) => {
+    // ...
+  });
+});
+*/
+
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
 
 app.get('/claim/:id', (req, res) => {
@@ -89,8 +105,38 @@ app.post('/claim/new', (req, res) => {
   res.redirect('/');
 });
 
+// Endpoint to serve receipt files from the 'receipts' directory.
+// WARNING: This implementation does not validate or sanitize the 'f' query parameter,
+// which may allow path traversal attacks or unauthorized file access.
+// Intended for demonstration purposes only; do not use in production.
+// INTENTIONALLY UNSAFE: This endpoint is vulnerable to path traversal attacks.
+// Do not use in production. For demonstration purposes only.
 app.get('/receipt', (req, res) => {
-  res.sendFile(path.join(__dirname, 'receipts', req.query.f || ''));
+  const receiptsDir = path.join(__dirname, 'receipts');
+  const file = req.query.f || '';
+  //const resolvedPath = path.resolve(receiptsDir, file);
+
+  // Ensure the resolved path is within the receipts directory
+  if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+ // res.sendFile(resolvedPath);
+});
+  if (!resolvedPath.startsWith(receiptsDir + path.sep) && resolvedPath !== receiptsDir) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+  res.sendFile(resolvedPath);
+});
+  const resolvedPath = path.resolve(receiptsDir, file);
+
+  // Ensure the resolved path is within the receipts directory
+  if (!resolvedPath.startsWith(receiptsDir + path.sep)) {
+    return res.status(400).send('Invalid file path.');
+  }
+
+  res.sendFile(resolvedPath);
 });
 
 app.get('/export', (req, res) => {
@@ -102,8 +148,12 @@ app.get('/export', (req, res) => {
 
 app.post('/profile', (req, res) => {
   const u = currentUser(req);
-  const fields = Object.keys(req.body).map((k) => `${k} = '${req.body[k]}'`).join(', ');
-  db.exec(`UPDATE users SET ${fields} WHERE id = ${u.uid}`);
+  const keys = Object.keys(req.body);
+  const fields = keys.map((k) => `${k} = ?`).join(', ');
+  const values = keys.map((k) => req.body[k]);
+  if (fields.length > 0) {
+ //   db.prepare(`UPDATE users SET ${fields} WHERE id = ?`).run(...values, u.uid);
+  }
   res.redirect('/');
 });
 
@@ -119,3 +169,5 @@ app.get('/debug/config', (req, res) =>
 
 app.listen(3000, '127.0.0.1', () =>
   console.log('Meridian Expenses (vulnerable) on http://127.0.0.1:3000'));
+
+//
